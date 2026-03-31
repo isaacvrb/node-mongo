@@ -26,7 +26,14 @@ export function validateQuery(schema: z.ZodTypeAny) {
       });
       return;
     }
-    Object.assign(req.query, result.data);
+    // Override the prototype getter with an own property so coerced/default
+    // values persist across subsequent accesses (Express 5 re-parses on each get)
+    Object.defineProperty(req, 'query', {
+      configurable: true,
+      enumerable: true,
+      value: result.data,
+      writable: true,
+    });
     next();
   };
 }
