@@ -1,15 +1,14 @@
+import { env } from '../config/env';
+import { logger } from '../logger';
 import { connect } from 'mongoose';
-import dotenv from 'dotenv';
 
-dotenv.config();
-
-export async function mongoConnect() {
+export async function mongoConnect(): Promise<void> {
   try {
-    console.log('Connecting to MongoDB...');
-
-    await connect(process.env.MONGO_URI || '');
-    console.log('Connected to MongoDB successfully!');
+    logger.info('Connecting to MongoDB...');
+    await connect(env.MONGO_URI);
+    logger.info('Connected to MongoDB successfully!');
   } catch (error) {
-    console.error('Error connecting to MongoDB:', error);
+    logger.error({ error }, 'Failed to connect to MongoDB');
+    process.exit(1);
   }
 }

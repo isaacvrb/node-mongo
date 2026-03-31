@@ -1,27 +1,26 @@
-import { Schema, model, connection } from 'mongoose';
+import { Schema, model } from 'mongoose';
 
-interface User {
+export interface IUser {
   email: string;
   age: number;
   interests: string[];
   name: {
     firstName: string;
-    lastName: string;
+    lastName?: string;
   };
 }
 
-const schema = new Schema<User>({
-  email: { type: String, required: true },
-  age: { type: Number, required: true },
-  interests: { type: [String], required: false },
-  name: {
-    firstName: { type: String, required: true },
-    lastName: { type: String, required: false },
+const schema = new Schema<IUser>(
+  {
+    email: { type: String, required: true, unique: true, lowercase: true, trim: true },
+    age: { type: Number, required: true, min: 0, max: 120 },
+    interests: { type: [String], default: [] },
+    name: {
+      firstName: { type: String, required: true, trim: true },
+      lastName: { type: String, trim: true },
+    },
   },
-});
+  { timestamps: true }
+);
 
-const modelName = 'User';
-
-export default connection && connection.models[modelName]
-  ? connection.models[modelName]
-  : model<User>(modelName, schema);
+export default model<IUser>('User', schema);
